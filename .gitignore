@@ -1,0 +1,21 @@
+# Deepfake Detection Project
+
+This repository contains a comprehensive deepfake detection pipeline with multi-branch ensemble architecture.
+
+## Features
+- Multi-branch CNN architecture
+- Color-physics analysis
+- Frequency domain detection
+- Uncertainty estimation
+- Explainability features
+
+## Installation
+```bash
+pip install -r requirements.txt
+```
+
+## Usage
+```python
+from models import FusionModel
+model = FusionModel(use_temporal=False)
+```

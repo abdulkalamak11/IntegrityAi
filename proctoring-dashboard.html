@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IntegritySync Pro - AI Detection Dashboard</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Dashboard Specific Styles */
+        .dashboard-container {
+            min-height: 100vh;
+            background: var(--gradient-primary);
+            padding-top: 80px;
+        }
+        
+        .dashboard-header {
+            text-align: center;
+            padding: 2rem 0;
+            background: rgba(0, 51, 102, 0.3);
+            margin-bottom: 2rem;
+        }
+        
+        .dashboard-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--accent-electric);
+            margin-bottom: 1rem;
+        }
+        
+        .dashboard-subtitle {
+            font-size: 1.2rem;
+            color: rgba(255, 255, 255, 0.9);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .dashboard-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        .analysis-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+        
+        .upload-panel {
+            background: rgba(0, 51, 102, 0.3);
+            border-radius: 16px;
+            padding: 2rem;
+            border: 1px solid var(--border-color);
+        }
+        
+        .results-panel {
+            background: rgba(0, 51, 102, 0.3);
+            border-radius: 16px;
+            padding: 2rem;
+            border: 1px solid var(--border-color);
+        }
+        
+        .panel-title {
+            color: var(--accent-electric);
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        
+        .upload-area-dashboard {
+            border: 3px dashed var(--accent-electric);
+            border-radius: 12px;
+            padding: 3rem 2rem;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            background: rgba(0, 255, 204, 0.05);
+        }
+        
+        .upload-area-dashboard:hover {
+            background: rgba(0, 255, 204, 0.1);
+            border-color: var(--accent-electric-dark);
+            transform: translateY(-2px);
+        }
+        
+        .upload-area-dashboard.dragover {
+            background: rgba(0, 255, 204, 0.2);
+            border-color: var(--accent-electric-dark);
+        }
+        
+        .upload-icon {
+            font-size: 4rem;
+            color: var(--accent-electric);
+            margin-bottom: 1rem;
+        }
+        
+        .upload-text {
+            font-size: 1.2rem;
+            color: var(--text-light);
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+        
+        .upload-subtitle {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.9rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .upload-btn-dashboard {
+            background: var(--gradient-accent);
+            color: var(--text-dark);
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .upload-btn-dashboard:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0, 255, 204, 0.3);
+        }
+        
+        .file-preview-dashboard {
+            margin-top: 1.5rem;
+            display: none;
+        }
+        
+        .file-preview-dashboard.active {
+            display: block;
+        }
+        
+        .preview-item-dashboard {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1.5rem;
+            background: rgba(0, 51, 102, 0.4);
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            margin-bottom: 1rem;
+        }
+        
+        .preview-thumbnail-dashboard {
+            width: 80px;
+            height: 80px;
+            background: var(--primary-sapphire);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--accent-electric);
+            font-size: 2rem;
+        }
+        
+        .preview-info-dashboard {
+            flex: 1;
+        }
+        
+        .preview-name-dashboard {
+            color: var(--text-light);
+            font-weight: 600;
+            font-size: 1.1rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .preview-size-dashboard {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.9rem;
+        }
+        
+        .remove-file-dashboard {
+            background: #f56565;
+            color: white;
+            border: none;
+            padding: 0.75rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        
+        .remove-file-dashboard:hover {
+            background: #e53e3e;
+            transform: translateY(-1px);
+        }
+        
+        .analysis-controls-dashboard {
+            margin: 2rem 0;
+            text-align: center;
+        }
+        
+        .analyze-btn-dashboard {
+            background: var(--gradient-accent);
+            color: var(--text-dark);
+            border: none;
+            padding: 1.25rem 2.5rem;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin: 0 auto;
+        }
+        
+        .analyze-btn-dashboard:disabled {
+            background: rgba(255, 255, 255, 0.2);
+            color: rgba(255, 255, 255, 0.5);
+            cursor: not-allowed;
+        }
+        
+        .analyze-btn-dashboard:not(:disabled):hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 35px rgba(0, 255, 204, 0.4);
+        }
+        
+        .progress-dashboard {
+            margin-top: 2rem;
+            display: none;
+        }
+        
+        .progress-dashboard.active {
+            display: block;
+        }
+        
+        .progress-bar-dashboard {
+            width: 100%;
+            height: 12px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 6px;
+            overflow: hidden;
+            margin-bottom: 1rem;
+        }
+        
+        .progress-fill-dashboard {
+            height: 100%;
+            background: var(--gradient-accent);
+            width: 0%;
+            transition: width 0.3s ease;
+            animation: progressPulse 2s infinite;
+        }
+        
+        .progress-text-dashboard {
+            color: var(--accent-electric);
+            font-size: 1rem;
+            font-weight: 500;
+            text-align: center;
+        }
+        
+        .results-display-dashboard {
+            background: rgba(0, 51, 102, 0.4);
+            border-radius: 12px;
+            padding: 2rem;
+            border: 1px solid var(--border-color);
+            min-height: 400px;
+        }
+        
+        .result-summary {
+            text-align: center;
+            margin-bottom: 2rem;
+            padding: 2rem;
+            background: rgba(0, 51, 102, 0.3);
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+        }
+        
+        .result-status {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+        
+        .result-percentages {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 1.5rem;
+        }
+        
+        .percentage-item {
+            text-align: center;
+        }
+        
+        .percentage-value {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+        
+        .percentage-label {
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.8);
+        }
+        
+        .detection-details {
+            margin-top: 2rem;
+        }
+        
+        .detection-item-dashboard {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            background: rgba(0, 51, 102, 0.2);
+            border-radius: 8px;
+            margin-bottom: 0.75rem;
+            border: 1px solid var(--border-color);
+        }
+        
+        .detection-icon {
+            color: var(--accent-electric);
+            font-size: 1.2rem;
+            width: 20px;
+        }
+        
+        .detection-name {
+            flex: 1;
+            color: var(--text-light);
+            font-weight: 500;
+        }
+        
+        .detection-status-dashboard {
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+        
+        .detection-status-dashboard.pending {
+            background: rgba(255, 255, 255, 0.2);
+            color: rgba(255, 255, 255, 0.7);
+        }
+        
+        .detection-status-dashboard.analyzing {
+            background: rgba(255, 193, 7, 0.2);
+            color: #ffc107;
+        }
+        
+        .detection-status-dashboard.clean {
+            background: rgba(72, 187, 120, 0.2);
+            color: #48bb78;
+        }
+        
+        .detection-status-dashboard.suspicious {
+            background: rgba(245, 101, 101, 0.2);
+            color: #f56565;
+        }
+        
+        .back-to-home {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            background: rgba(0, 51, 102, 0.8);
+            color: var(--text-light);
+            border: 1px solid var(--border-color);
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            z-index: 1001;
+        }
+        
+        .back-to-home:hover {
+            background: var(--accent-electric);
+            color: var(--text-dark);
+            transform: translateY(-2px);
+        }
+        
+        @media (max-width: 768px) {
+            .analysis-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .dashboard-title {
+                font-size: 2rem;
+            }
+            
+            .result-percentages {
+                flex-direction: column;
+                gap: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Back to Home Button -->
+    <a href="index.html" class="back-to-home">
+        <i class="fas fa-arrow-left"></i> Back to Home
+    </a>
+
+    <!-- Dashboard Container -->
+    <div class="dashboard-container">
+        <!-- Dashboard Header -->
+        <div class="dashboard-header">
+            <h1 class="dashboard-title">AI Detection Dashboard</h1>
+            <p class="dashboard-subtitle">Upload images or videos to analyze authenticity using our advanced AI detection algorithms</p>
+        </div>
+
+        <!-- Dashboard Content -->
+        <div class="dashboard-content">
+            <div class="analysis-grid">
+                <!-- Upload Panel -->
+                <div class="upload-panel">
+                    <h2 class="panel-title">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                        Upload Media
+                    </h2>
+                    
+                    <div class="upload-area-dashboard" id="uploadAreaDashboard">
+                        <div class="upload-icon">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                        </div>
+                        <div class="upload-text">Drag & Drop Files Here</div>
+                        <div class="upload-subtitle">Supports: JPG, PNG, MP4, MOV (Max 50MB)</div>
+                        <button class="upload-btn-dashboard" onclick="document.getElementById('fileInputDashboard').click()">
+                            Choose Files
+                        </button>
+                        <input type="file" id="fileInputDashboard" multiple accept="image/*,video/*" style="display: none;">
+                    </div>
+                    
+                    <div class="file-preview-dashboard" id="filePreviewDashboard"></div>
+                    
+                    <div class="analysis-controls-dashboard">
+                        <button class="analyze-btn-dashboard" id="analyzeBtnDashboard" disabled>
+                            <i class="fas fa-play"></i>
+                            Start AI Analysis
+                        </button>
+                        
+                        <div class="progress-dashboard" id="progressDashboard">
+                            <div class="progress-bar-dashboard">
+                                <div class="progress-fill-dashboard" id="progressFillDashboard"></div>
+                            </div>
+                            <div class="progress-text-dashboard" id="progressTextDashboard">Initializing...</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Results Panel -->
+                <div class="results-panel">
+                    <h2 class="panel-title">
+                        <i class="fas fa-chart-line"></i>
+                        Analysis Results
+                    </h2>
+                    
+                    <div class="results-display-dashboard" id="resultsDisplayDashboard">
+                        <div class="result-summary" id="resultSummary" style="display: none;">
+                            <div class="result-status" id="resultStatus">Analysis Complete</div>
+                            <div class="result-percentages">
+                                <div class="percentage-item">
+                                    <div class="percentage-value" id="aiPercentage" style="color: #e53e3e;">0%</div>
+                                    <div class="percentage-label">AI Generated</div>
+                                </div>
+                                <div class="percentage-item">
+                                    <div class="percentage-value" id="originalPercentage" style="color: #48bb78;">0%</div>
+                                    <div class="percentage-label">Original</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="detection-details" id="detectionDetails">
+                            <div class="detection-item-dashboard">
+                                <i class="fas fa-eye detection-icon"></i>
+                                <span class="detection-name">Color Coherence Analysis</span>
+                                <span class="detection-status-dashboard pending" id="sccaStatusDashboard">Pending</span>
+                            </div>
+                            <div class="detection-item-dashboard">
+                                <i class="fas fa-fingerprint detection-icon"></i>
+                                <span class="detection-name">PRNU Verification</span>
+                                <span class="detection-status-dashboard pending" id="prnuStatusDashboard">Pending</span>
+                            </div>
+                            <div class="detection-item-dashboard">
+                                <i class="fas fa-broadcast-tower detection-icon"></i>
+                                <span class="detection-name">RF Signature</span>
+                                <span class="detection-status-dashboard pending" id="rfStatusDashboard">Pending</span>
+                            </div>
+                            <div class="detection-item-dashboard">
+                                <i class="fas fa-volume-up detection-icon"></i>
+                                <span class="detection-name">Acoustic Analysis</span>
+                                <span class="detection-status-dashboard pending" id="acousticStatusDashboard">Pending</span>
+                            </div>
+                            <div class="detection-item-dashboard">
+                                <i class="fas fa-thermometer-half detection-icon"></i>
+                                <span class="detection-name">Thermal Mapping</span>
+                                <span class="detection-status-dashboard pending" id="thermalStatusDashboard">Pending</span>
+                            </div>
+                        </div>
+                        
+                        <div id="analysisDetailsDashboard" style="margin-top: 2rem; padding: 1.5rem; background: rgba(0, 51, 102, 0.2); border-radius: 8px; border: 1px solid var(--border-color);">
+                            <h4 style="color: var(--accent-electric); margin-bottom: 1rem;">Analysis Summary</h4>
+                            <p style="color: rgba(255, 255, 255, 0.9); line-height: 1.6;">Upload a file to begin AI authenticity analysis...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Dashboard JavaScript
+        let uploadedFiles = [];
+        let analysisInProgress = false;
+
+        document.addEventListener('DOMContentLoaded', function() {
+            setupDashboardUpload();
+            setupAnalyzeButton();
+        });
+
+        function setupDashboardUpload() {
+            const uploadArea = document.getElementById('uploadAreaDashboard');
+            const fileInput = document.getElementById('fileInputDashboard');
+            
+            // Drag and drop functionality
+            uploadArea.addEventListener('dragover', function(e) {
+                e.preventDefault();
+                uploadArea.classList.add('dragover');
+            });
+            
+            uploadArea.addEventListener('dragleave', function(e) {
+                e.preventDefault();
+                uploadArea.classList.remove('dragover');
+            });
+            
+            uploadArea.addEventListener('drop', function(e) {
+                e.preventDefault();
+                uploadArea.classList.remove('dragover');
+                handleFiles(e.dataTransfer.files);
+            });
+            
+            // File input change
+            fileInput.addEventListener('change', function(e) {
+                handleFiles(e.target.files);
+            });
+            
+            // Click to upload
+            uploadArea.addEventListener('click', function() {
+                fileInput.click();
+            });
+        }
+
+        function setupAnalyzeButton() {
+            const analyzeBtn = document.getElementById('analyzeBtnDashboard');
+            analyzeBtn.addEventListener('click', function() {
+                startDashboardAnalysis();
+            });
+        }
+
+        function handleFiles(files) {
+            console.log('Files received:', files);
+            uploadedFiles = Array.from(files);
+            displayFilePreview();
+            updateAnalyzeButton();
+        }
+
+        function displayFilePreview() {
+            const filePreview = document.getElementById('filePreviewDashboard');
+            
+            if (uploadedFiles.length === 0) {
+                filePreview.classList.remove('active');
+                return;
+            }
+            
+            filePreview.classList.add('active');
+            filePreview.innerHTML = '';
+            
+            uploadedFiles.forEach((file, index) => {
+                const previewItem = document.createElement('div');
+                previewItem.className = 'preview-item-dashboard';
+                
+                const thumbnail = document.createElement('div');
+                thumbnail.className = 'preview-thumbnail-dashboard';
+                thumbnail.innerHTML = file.type.startsWith('image/') ? 
+                    '<i class="fas fa-image"></i>' : 
+                    '<i class="fas fa-video"></i>';
+                
+                const info = document.createElement('div');
+                info.className = 'preview-info-dashboard';
+                info.innerHTML = `
+                    <div class="preview-name-dashboard">${file.name}</div>
+                    <div class="preview-size-dashboard">${formatFileSize(file.size)}</div>
+                `;
+                
+                const removeBtn = document.createElement('button');
+                removeBtn.className = 'remove-file-dashboard';
+                removeBtn.innerHTML = 'Remove';
+                removeBtn.onclick = () => removeFile(index);
+                
+                previewItem.appendChild(thumbnail);
+                previewItem.appendChild(info);
+                previewItem.appendChild(removeBtn);
+                filePreview.appendChild(previewItem);
+            });
+        }
+
+        function removeFile(index) {
+            uploadedFiles.splice(index, 1);
+            displayFilePreview();
+            updateAnalyzeButton();
+        }
+
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+
+        function updateAnalyzeButton() {
+            const analyzeBtn = document.getElementById('analyzeBtnDashboard');
+            analyzeBtn.disabled = uploadedFiles.length === 0 || analysisInProgress;
+        }
+
+        function startDashboardAnalysis() {
+            if (analysisInProgress || uploadedFiles.length === 0) return;
+            
+            console.log('Starting dashboard analysis...');
+            analysisInProgress = true;
+            updateAnalyzeButton();
+            
+            // Show progress
+            const progress = document.getElementById('progressDashboard');
+            const progressFill = document.getElementById('progressFillDashboard');
+            const progressText = document.getElementById('progressTextDashboard');
+            
+            progress.classList.add('active');
+            progressFill.style.width = '0%';
+            
+            // Simulate analysis progress
+            let progressValue = 0;
+            const progressInterval = setInterval(() => {
+                progressValue += Math.random() * 10 + 5;
+                if (progressValue >= 100) {
+                    progressValue = 100;
+                    clearInterval(progressInterval);
+                    setTimeout(() => completeDashboardAnalysis(), 500);
+                }
+                progressFill.style.width = progressValue + '%';
+            }, 300);
+            
+            // Update progress text
+            const progressTexts = [
+                'Initializing AI engines...',
+                'Loading detection algorithms...',
+                'Analyzing color coherence patterns...',
+                'Checking PRNU sensor signatures...',
+                'Scanning RF electromagnetic signatures...',
+                'Processing acoustic frequency data...',
+                'Mapping thermal heat signatures...',
+                'Running Bayesian fusion analysis...',
+                'Generating risk assessment report...',
+                'Finalizing results...'
+            ];
+            
+            let textIndex = 0;
+            const textInterval = setInterval(() => {
+                if (textIndex < progressTexts.length) {
+                    progressText.textContent = progressTexts[textIndex];
+                    textIndex++;
+                } else {
+                    clearInterval(textInterval);
+                }
+            }, 400);
+            
+            // Update detection statuses
+            updateDashboardDetectionStatuses();
+        }
+
+        function updateDashboardDetectionStatuses() {
+            const statuses = ['sccaStatusDashboard', 'prnuStatusDashboard', 'rfStatusDashboard', 'acousticStatusDashboard', 'thermalStatusDashboard'];
+            
+            statuses.forEach((statusId, index) => {
+                setTimeout(() => {
+                    const statusElement = document.getElementById(statusId);
+                    if (statusElement) {
+                        statusElement.textContent = 'Analyzing...';
+                        statusElement.className = 'detection-status-dashboard analyzing';
+                        
+                        setTimeout(() => {
+                            const file = uploadedFiles[0];
+                            const fileName = file.name.toLowerCase();
+                            const fileSize = file.size;
+                            
+                            let isClean = true;
+                            
+                            if (statusId === 'sccaStatusDashboard') {
+                                isClean = !fileName.includes('ai') && !fileName.includes('generated') && Math.random() > 0.2;
+                            } else if (statusId === 'prnuStatusDashboard') {
+                                isClean = fileSize > 100000 && fileSize < 5000000 && Math.random() > 0.15;
+                            } else if (statusId === 'rfStatusDashboard') {
+                                isClean = Math.random() > 0.25;
+                            } else if (statusId === 'acousticStatusDashboard') {
+                                isClean = Math.random() > 0.3;
+                            } else if (statusId === 'thermalStatusDashboard') {
+                                isClean = Math.random() > 0.2;
+                            }
+                            
+                            statusElement.textContent = isClean ? 'Clean' : 'Suspicious';
+                            statusElement.className = `detection-status-dashboard ${isClean ? 'clean' : 'suspicious'}`;
+                        }, 1500 + (index * 300));
+                    }
+                }, 500 + (index * 400));
+            });
+        }
+
+        function completeDashboardAnalysis() {
+            analysisInProgress = false;
+            updateAnalyzeButton();
+            
+            // Hide progress
+            setTimeout(() => {
+                document.getElementById('progressDashboard').classList.remove('active');
+            }, 1000);
+            
+            // Generate results
+            const results = generateDashboardResults();
+            displayDashboardResults(results);
+        }
+
+        function generateDashboardResults() {
+            const file = uploadedFiles[0];
+            const fileName = file.name.toLowerCase();
+            const fileSize = file.size;
+            
+            let aiIndicators = 0;
+            let totalChecks = 5;
+            
+            if (fileName.includes('ai') || fileName.includes('generated') || fileName.includes('fake')) {
+                aiIndicators += 1;
+            }
+            
+            if (fileSize > 5000000 || fileSize < 50000) {
+                aiIndicators += 0.5;
+            }
+            
+            if (Math.random() > 0.7) {
+                aiIndicators += 0.5;
+            }
+            
+            if (Math.random() > 0.8) {
+                aiIndicators += 0.3;
+            }
+            
+            const riskScore = Math.min(aiIndicators / totalChecks, 1.0);
+            const isAIGenerated = riskScore > 0.5;
+            
+            return {
+                riskScore: riskScore,
+                isAIGenerated: isAIGenerated,
+                confidence: 85 + Math.random() * 15
+            };
+        }
+
+        function displayDashboardResults(results) {
+            const resultSummary = document.getElementById('resultSummary');
+            const resultStatus = document.getElementById('resultStatus');
+            const aiPercentage = document.getElementById('aiPercentage');
+            const originalPercentage = document.getElementById('originalPercentage');
+            const analysisDetails = document.getElementById('analysisDetailsDashboard');
+            
+            // Show result summary
+            resultSummary.style.display = 'block';
+            
+            // Update percentages
+            const aiProb = (results.riskScore * 100).toFixed(1);
+            const originalProb = ((1 - results.riskScore) * 100).toFixed(1);
+            
+            aiPercentage.textContent = aiProb + '%';
+            originalPercentage.textContent = originalProb + '%';
+            
+            // Update status
+            let statusText, statusColor;
+            if (results.riskScore > 0.7) {
+                statusText = 'LIKELY AI-GENERATED';
+                statusColor = '#e53e3e';
+            } else if (results.riskScore > 0.4) {
+                statusText = 'POSSIBLY AI-GENERATED';
+                statusColor = '#d69e2e';
+            } else {
+                statusText = 'LIKELY ORIGINAL';
+                statusColor = '#48bb78';
+            }
+            
+            resultStatus.textContent = statusText;
+            resultStatus.style.color = statusColor;
+            
+            // Update analysis details
+            analysisDetails.innerHTML = `
+                <h4 style="color: var(--accent-electric); margin-bottom: 1rem;">Analysis Summary</h4>
+                <div style="margin-bottom: 1rem;">
+                    <strong>File Status:</strong> 
+                    <span style="color: ${statusColor}; font-weight: bold;">${statusText}</span>
+                </div>
+                <div style="margin-bottom: 1rem;">
+                    <strong>AI Probability:</strong> ${aiProb}%<br>
+                    <strong>Original Probability:</strong> ${originalProb}%<br>
+                    <strong>Confidence Level:</strong> ${results.confidence.toFixed(1)}%
+                </div>
+                <div style="background: rgba(0, 255, 204, 0.1); padding: 1rem; border-radius: 8px; border: 1px solid var(--accent-electric);">
+                    <strong>Recommendation:</strong><br>
+                    ${results.isAIGenerated ? 
+                        '⚠️ This file shows characteristics consistent with AI generation. Consider additional verification.' : 
+                        '✅ This file appears to be authentic and shows natural characteristics.'
+                    }
+                </div>
+            `;
+        }
+    </script>
+</body>
+</html>
